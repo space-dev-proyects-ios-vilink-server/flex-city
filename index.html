@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        body {
+            background: #0a0a0f;
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .panel {
+            background: #151520;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #2a2a3a;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+        
+        .panel-header {
+            background: #101018;
+            padding: 18px 24px;
+            border-bottom: 1px solid #2a2a3a;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .panel-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #60a0ff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            color: #8a8aa0;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00cc66;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .panel-content {
+            padding: 20px;
+        }
+        
+        .option {
+            background: #1a1a2a;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid #2a2a3a;
+            transition: all 0.2s ease;
+        }
+        
+        .option.active {
+            border-color: #4060ff;
+            background: #1a1a35;
+        }
+        
+        .option-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        
+        .option-title {
+            font-size: 1rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .option-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+        
+        .device-icon {
+            background: rgba(96, 160, 255, 0.1);
+            color: #60a0ff;
+        }
+        
+        .aim-icon {
+            background: rgba(255, 80, 80, 0.1);
+            color: #ff5050;
+        }
+        
+        .vpn-icon {
+            background: rgba(80, 255, 80, 0.1);
+            color: #50ff50;
+        }
+        
+        .bypass-icon {
+            background: rgba(255, 180, 50, 0.1);
+            color: #ffb432;
+        }
+        
+        .toggle {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+        
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #333344;
+            border-radius: 34px;
+            transition: .3s;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #e0e0e0;
+            border-radius: 50%;
+            transition: .3s;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: #4060ff;
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+        
+        .option-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .option.active .option-content {
+            max-height: 200px;
+            margin-top: 12px;
+        }
+        
+        .info-box {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            color: #b0b0c0;
+        }
+        
+        .info-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+        
+        .info-label {
+            color: #9090a0;
+        }
+        
+        .info-value {
+            color: #d0d0e0;
+            font-family: 'Consolas', monospace;
+            font-size: 0.8rem;
+        }
+        
+        .error-box {
+            background: rgba(255, 50, 50, 0.1);
+            border: 1px solid rgba(255, 50, 50, 0.3);
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            color: #ff7070;
+            display: none;
+        }
+        
+        .error-box.show {
+            display: block;
+        }
+        
+        .loading {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: #60a0ff;
+        }
+        
+        .loading.show {
+            display: flex;
+        }
+        
+        .loading-spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(96, 160, 255, 0.3);
+            border-top: 2px solid #60a0ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .action-btn {
+            width: 100%;
+            padding: 16px;
+            background: #4060ff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .action-btn:hover:not(:disabled) {
+            background: #3050ff;
+            transform: translateY(-2px);
+        }
+        
+        .action-btn:disabled {
+            background: #333344;
+            cursor: not-allowed;
+            color: #707080;
+        }
+        
+        .global-loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 15, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            display: none;
+        }
+        
+        .global-loading.show {
+            display: flex;
+        }
+        
+        .global-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(64, 96, 255, 0.3);
+            border-top: 3px solid #4060ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        .loading-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #e0e0e0;
+        }
+        
+        .progress-bar {
+            width: 200px;
+            height: 4px;
+            background: #2a2a3a;
+            border-radius: 2px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #4060ff;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fas fa-terminal"></i>
+                    FLEX CONTROL
+                </div>
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <span>READY</span>
+                </div>
+            </div>
+            
+            <div class="panel-content">
+                <!-- Opción 1: Reconocimiento de dispositivo -->
+                <div class="option" id="device-option">
+                    <div class="option-header">
+                        <div class="option-title">
+                            <div class="option-icon device-icon">
+                                <i class="fas fa-microchip"></i>
+                            </div>
+                            <span>SCAN DEVICE</span>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" id="device-toggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="option-content" id="device-content">
+                        <!-- Información se mostrará aquí solo cuando se active -->
+                    </div>
+                    <div class="loading" id="device-loading">
+                        <div class="loading-spinner"></div>
+                        <span>ANALIZANDO HARDWARE...</span>
+                    </div>
+                </div>
+                
+                <!-- Opción 2: Aim80% -->
+                <div class="option" id="aim-option">
+                    <div class="option-header">
+                        <div class="option-title">
+                            <div class="option-icon aim-icon">
+                                <i class="fas fa-crosshairs"></i>
+                            </div>
+                            <span>AIM 80%</span>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" id="aim-toggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="option-content" id="aim-content">
+                        <!-- Información se mostrará aquí solo cuando se active -->
+                    </div>
+                    <div class="loading" id="aim-loading">
+                        <div class="loading-spinner"></div>
+                        <span>INYECTANDO EN FLEX CITY...</span>
+                    </div>
+                </div>
+                
+                <!-- Opción 3: VPN Safe -->
+                <div class="option" id="vpn-option">
+                    <div class="option-header">
+                        <div class="option-title">
+                            <div class="option-icon vpn-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <span>VPN SAFE</span>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" id="vpn-toggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="option-content" id="vpn-content">
+                        <!-- Información se mostrará aquí solo cuando se active -->
+                    </div>
+                    <div class="loading" id="vpn-loading">
+                        <div class="loading-spinner"></div>
+                        <span>CONECTANDO VPN...</span>
+                    </div>
+                </div>
+                
+                <!-- Opción 4: Bypass Phone -->
+                <div class="option" id="bypass-option">
+                    <div class="option-header">
+                        <div class="option-title">
+                            <div class="option-icon bypass-icon">
+                                <i class="fas fa-lock-open"></i>
+                            </div>
+                            <span>BYPASS PHONE</span>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" id="bypass-toggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="option-content" id="bypass-content">
+                        <!-- Información se mostrará aquí solo cuando se active -->
+                    </div>
+                    <div class="error-box" id="bypass-error">
+                        ERROR: AMFI ACTIVO (iOS). REQUIERE ATENCION.
+                    </div>
+                    <div class="loading" id="bypass-loading">
+                        <div class="loading-spinner"></div>
+                        <span>VERIFICANDO SEGURIDAD...</span>
+                    </div>
+                </div>
+                
+                <button id="activate-btn" class="action-btn" disabled>
+                    <i class="fas fa-rocket"></i>
+                    EJECUTAR SISTEMA
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pantalla de carga global -->
+    <div class="global-loading" id="global-loading">
+        <div class="global-spinner"></div>
+        <div class="loading-text">INICIANDO FLEX CITY</div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+    </div>
+
+    <script>
+        // Elementos del DOM
+        const deviceToggle = document.getElementById('device-toggle');
+        const aimToggle = document.getElementById('aim-toggle');
+        const vpnToggle = document.getElementById('vpn-toggle');
+        const bypassToggle = document.getElementById('bypass-toggle');
+        const activateBtn = document.getElementById('activate-btn');
+        
+        const deviceOption = document.getElementById('device-option');
+        const aimOption = document.getElementById('aim-option');
+        const vpnOption = document.getElementById('vpn-option');
+        const bypassOption = document.getElementById('bypass-option');
+        
+        const deviceContent = document.getElementById('device-content');
+        const aimContent = document.getElementById('aim-content');
+        const vpnContent = document.getElementById('vpn-content');
+        const bypassContent = document.getElementById('bypass-content');
+        
+        const deviceLoading = document.getElementById('device-loading');
+        const aimLoading = document.getElementById('aim-loading');
+        const vpnLoading = document.getElementById('vpn-loading');
+        const bypassLoading = document.getElementById('bypass-loading');
+        const bypassError = document.getElementById('bypass-error');
+        
+        const globalLoading = document.getElementById('global-loading');
+        const progressFill = document.getElementById('progress-fill');
+        
+        // Información REAL del dispositivo
+        function getRealDeviceInfo() {
+            const info = [];
+            
+            // Información real del navegador
+            const ua = navigator.userAgent;
+            info.push({label: "NAVEGADOR", value: ua.includes("Chrome") ? "Chrome" : ua.includes("Firefox") ? "Firefox" : ua.includes("Safari") ? "Safari" : "Desconocido"});
+            
+            // Plataforma
+            info.push({label: "PLATAFORMA", value: navigator.platform});
+            
+            // Resolución real
+            info.push({label: "RESOLUCIÓN", value: `${screen.width}x${screen.height}`});
+            
+            // Memoria (si está disponible)
+            if (navigator.deviceMemory) {
+                info.push({label: "RAM", value: `${navigator.deviceMemory}GB`});
+            }
+            
+            // Núcleos de CPU
+            info.push({label: "CPU CORES", value: navigator.hardwareConcurrency});
+            
+            // Idioma
+            info.push({label: "IDIOMA", value: navigator.language});
+            
+            // Online/Offline
+            info.push({label: "CONEXIÓN", value: navigator.onLine ? "ONLINE" : "OFFLINE"});
+            
+            return info;
+        }
+        
+        // Mostrar información del dispositivo
+        function showDeviceInfo() {
+            const info = getRealDeviceInfo();
+            let html = '<div class="info-box">';
+            
+            info.forEach(item => {
+                html += `
+                    <div class="info-line">
+                        <span class="info-label">${item.label}</span>
+                        <span class="info-value">${item.value}</span>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            deviceContent.innerHTML = html;
+        }
+        
+        // Mostrar información de AIM
+        function showAimInfo() {
+            aimContent.innerHTML = `
+                <div class="info-box">
+                    <div class="info-line">
+                        <span class="info-label">STATUS</span>
+                        <span class="info-value" style="color:#ff5050">INYECTADO</span>
+                    </div>
+                    <div class="info-line">
+                        <span class="info-label">TARGET</span>
+                        <span class="info-value">FLEX CITY</span>
+                    </div>
+                    <div class="info-line">
+                        <span class="info-label">PRECISIÓN</span>
+                        <span class="info-value">80%</span>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Mostrar información de VPN
+        function showVPNInfo() {
+            // Generar IP aleatoria
+            const ip = `192.168.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
+            
+            vpnContent.innerHTML = `
+                <div class="info-box">
+                    <div class="info-line">
+                        <span class="info-label">STATUS</span>
+                        <span class="info-value" style="color:#50ff50">CONECTADO</span>
+                    </div>
+                    <div class="info-line">
+                        <span class="info-label">IP</span>
+                        <span class="info-value">${ip}</span>
+                    </div>
+                    <div class="info-line">
+                        <span class="info-label">SERVER</span>
+                        <span class="info-value">#NYC-${Math.floor(Math.random() * 900 + 100)}</span>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Mostrar información de Bypass
+        function showBypassInfo() {
+            bypassContent.innerHTML = `
+                <div class="info-box">
+                    <div class="info-line">
+                        <span class="info-label">STATUS</span>
+                        <span class="info-value" style="color:#ffb432">ERROR</span>
+                    </div>
+                    <div class="info-line">
+                        <span class="info-label">AMFI</span>
+                        <span class="info-value">NO DESACTIVABLE</span>
+                    </div>
+                    <div class="info-line">
+                        <span class="info-label">iOS</span>
+                        <span class="info-value">REQUIERE ATENCION</span>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Activar una opción con loading
+        function activateOption(toggle, option, loading, callback) {
+            toggle.disabled = true;
+            loading.classList.add('show');
+            option.classList.add('active');
+            
+            // Simular proceso de activación
+            setTimeout(() => {
+                loading.classList.remove('show');
+                toggle.disabled = false;
+                callback();
+                checkAllActive();
+            }, 1500);
+        }
+        
+        // Verificar si todas las opciones están activadas
+        function checkAllActive() {
+            const allActive = deviceToggle.checked && 
+                             aimToggle.checked && 
+                             vpnToggle.checked && 
+                             bypassToggle.checked;
+            
+            activateBtn.disabled = !allActive;
+        }
+        
+        // Inicializar eventos
+        function init() {
+            // Device toggle
+            deviceToggle.addEventListener('change', function() {
+                if (this.checked) {
+                    activateOption(this, deviceOption, deviceLoading, showDeviceInfo);
+                } else {
+                    deviceOption.classList.remove('active');
+                    deviceContent.innerHTML = '';
+                    checkAllActive();
+                }
+            });
+            
+            // Aim toggle
+            aimToggle.addEventListener('change', function() {
+                if (this.checked) {
+                    activateOption(this, aimOption, aimLoading, showAimInfo);
+                } else {
+                    aimOption.classList.remove('active');
+                    aimContent.innerHTML = '';
+                    checkAllActive();
+                }
+            });
+            
+            // VPN toggle
+            vpnToggle.addEventListener('change', function() {
+                if (this.checked) {
+                    activateOption(this, vpnOption, vpnLoading, showVPNInfo);
+                } else {
+                    vpnOption.classList.remove('active');
+                    vpnContent.innerHTML = '';
+                    checkAllActive();
+                }
+            });
+            
+            // Bypass toggle
+            bypassToggle.addEventListener('change', function() {
+                if (this.checked) {
+                    bypassLoading.classList.add('show');
+                    bypassError.classList.remove('show');
+                    bypassToggle.disabled = true;
+                    
+                    // Simular intento de bypass (siempre fallará)
+                    setTimeout(() => {
+                        bypassLoading.classList.remove('show');
+                        bypassToggle.disabled = false;
+                        
+                        // Mostrar error de AMFI (real en iOS)
+                        bypassError.classList.add('show');
+                        bypassToggle.checked = false;
+                        
+                        // Forzar activación después de mostrar error (simulación)
+                        setTimeout(() => {
+                            bypassToggle.checked = true;
+                            activateOption(bypassToggle, bypassOption, bypassLoading, showBypassInfo);
+                            bypassError.classList.remove('show');
+                        }, 1000);
+                    }, 2000);
+                } else {
+                    bypassOption.classList.remove('active');
+                    bypassContent.innerHTML = '';
+                    checkAllActive();
+                }
+            });
+            
+            // Botón de ejecución
+            activateBtn.addEventListener('click', function() {
+                globalLoading.classList.add('show');
+                
+                // Simular progreso
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += Math.random() * 15;
+                    if (progress > 100) progress = 100;
+                    progressFill.style.width = `${progress}%`;
+                    
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                        setTimeout(() => {
+                            // Intentar abrir Flex City
+                            window.location.href = 'flexcity://';
+                            
+                            // Si falla, mostrar error después de 2 segundos
+                            setTimeout(() => {
+                                globalLoading.classList.remove('show');
+                                progressFill.style.width = '0%';
+                                alert('No se pudo iniciar Flex City');
+                            }, 2000);
+                        }, 500);
+                    }
+                }, 200);
+            });
+        }
+        
+        // Iniciar cuando la página cargue
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
